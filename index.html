@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لوحة تحليلات المتجر | متجر رِواق</title>
+  <meta name="description" content="لوحة تحليلات عربية لمتجر إلكتروني مصري: مؤشرات الأداء، الإيرادات، الطلبات حسب الفئة، مصادر الزيارات، وجدول طلبات بفلترة وترتيب.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f6fa">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f766e'/%3E%3Cpath d='M10 21v-5M16 21v-9M22 21v-6' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <script>
+    /* الوضع بيتحدد قبل أول رسم عشان مفيش وميض، ولازم يبقى قبل ملف الستايل */
+    (function () {
+      var theme = null;
+      try { theme = new URLSearchParams(window.location.search).get('theme'); } catch (error) { theme = null; }
+      if (theme !== 'dark' && theme !== 'light') {
+        try { theme = localStorage.getItem('rawaq-theme'); } catch (error) { theme = null; }
+      }
+      if (theme !== 'dark' && theme !== 'light') {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="is-loading">
+
+  <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+  <div class="loadbar" aria-hidden="true"></div>
+  <div class="sr-only" id="liveRegion" role="status" aria-live="polite"></div>
+
+  <!-- ======================= الشريط العلوي ======================= -->
+  <header class="topbar">
+    <div class="shell topbar__inner">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="18" height="18" rx="5.5" fill="currentColor" opacity=".14"></rect>
+            <path d="M8 15.8v-3.2M12 15.8V8.2M16 15.8v-5.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">متجر رِواق</span>
+          <span class="brand__sub">لوحة تحليلات المتجر</span>
+        </span>
+      </div>
+
+      <div class="topbar__actions">
+        <button class="btn btn--ghost" type="button" id="exportBtn" aria-label="تصدير الطلبات إلى ملف CSV">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 4v10"></path><path d="m8 11 4 4 4-4"></path><path d="M5 19h14"></path>
+          </svg>
+          <span>تصدير CSV</span>
+        </button>
+
+        <button class="theme-toggle" type="button" id="themeToggle" aria-pressed="false" aria-label="التبديل إلى الوضع الداكن">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 14.5A8.2 8.2 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell" id="main">
+
+    <!-- ======================= العنوان والفلاتر ======================= -->
+    <section class="page-head">
+      <div class="page-head__titles">
+        <h1>نظرة عامة على الأداء</h1>
+        <p class="page-head__meta">
+          <span id="rangeSummary">جارٍ تحميل الفترة…</span>
+          <span class="dot-sep" aria-hidden="true">•</span>
+          <span id="lastUpdated">—</span>
+        </p>
+      </div>
+
+      <div class="filters">
+        <div class="segmented" id="presetGroup" role="group" aria-label="الفترة الزمنية">
+          <button type="button" data-preset="7" aria-pressed="false">7 أيام</button>
+          <button type="button" data-preset="30" aria-pressed="false" class="is-active">30 يومًا</button>
+          <button type="button" data-preset="90" aria-pressed="false">90 يومًا</button>
+          <button type="button" data-preset="month" aria-pressed="false">هذا الشهر</button>
+        </div>
+
+        <div class="datefields">
+          <label class="datefield">
+            <span class="datefield__label">من</span>
+            <span class="datefield__value" id="fromLabel">—</span>
+            <input class="datefield__input" type="date" id="fromInput" aria-label="تاريخ بداية الفترة">
+          </label>
+          <label class="datefield">
+            <span class="datefield__label">إلى</span>
+            <span class="datefield__value" id="toLabel">—</span>
+            <input class="datefield__input" type="date" id="toInput" aria-label="تاريخ نهاية الفترة">
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= المؤشرات ======================= -->
+    <section class="kpi-grid" id="kpiGrid" aria-label="المؤشرات الرئيسية">
+      <article class="card kpi">
+        <div class="kpi__head"><span class="sk sk--icon"></span><span class="sk sk--label"></span></div>
+        <p class="kpi__value"><span class="sk sk--value"></span></p>
+        <div class="kpi__foot"><span class="sk sk--chip"></span><span class="sk sk--hint"></span></div>
+      </article>
+      <article class="card kpi">
+        <div class="kpi__head"><span class="sk sk--icon"></span><span class="sk sk--label"></span></div>
+        <p class="kpi__value"><span class="sk sk--value"></span></p>
+        <div class="kpi__foot"><span class="sk sk--chip"></span><span class="sk sk--hint"></span></div>
+      </article>
+      <article class="card kpi">
+        <div class="kpi__head"><span class="sk sk--icon"></span><span class="sk sk--label"></span></div>
+        <p class="kpi__value"><span class="sk sk--value"></span></p>
+        <div class="kpi__foot"><span class="sk sk--chip"></span><span class="sk sk--hint"></span></div>
+      </article>
+      <article class="card kpi">
+        <div class="kpi__head"><span class="sk sk--icon"></span><span class="sk sk--label"></span></div>
+        <p class="kpi__value"><span class="sk sk--value"></span></p>
+        <div class="kpi__foot"><span class="sk sk--chip"></span><span class="sk sk--hint"></span></div>
+      </article>
+    </section>
+
+    <!-- ======================= الرسومات ======================= -->
+    <section class="charts">
+
+      <article class="card chart-card" id="cardLine">
+        <header class="card__head">
+          <div class="card__titles">
+            <h2 class="card__title">الإيرادات عبر الوقت</h2>
+            <p class="card__sub">إجمالي المبيعات اليومية بالجنيه المصري</p>
+          </div>
+          <span class="chip"><span class="chip__dot"></span>الإيرادات</span>
+        </header>
+        <div class="chart chart--line" id="revenueChart">
+          <div class="sk sk--chart"></div>
+        </div>
+      </article>
+
+      <article class="card chart-card" id="cardBar">
+        <header class="card__head">
+          <div class="card__titles">
+            <h2 class="card__title">الطلبات حسب الفئة</h2>
+            <p class="card__sub">عدد الطلبات في الفترة المحددة</p>
+          </div>
+        </header>
+        <div class="chart chart--bars" id="categoryChart">
+          <div class="sk sk--chart"></div>
+        </div>
+      </article>
+
+      <article class="card chart-card" id="cardDonut">
+        <header class="card__head">
+          <div class="card__titles">
+            <h2 class="card__title">مصادر الزيارات</h2>
+            <p class="card__sub">توزيع الزيارات على قنوات الوصول</p>
+          </div>
+        </header>
+        <div class="chart chart--donut" id="sourcesChart">
+          <div class="sk sk--donut"></div>
+        </div>
+        <div class="legend" id="sourcesLegend">
+          <div class="sk sk--legend"></div>
+          <div class="sk sk--legend"></div>
+          <div class="sk sk--legend"></div>
+          <div class="sk sk--legend"></div>
+        </div>
+      </article>
+
+      <article class="card chart-card" id="cardStatus">
+        <header class="card__head">
+          <div class="card__titles">
+            <h2 class="card__title">حالة الطلبات</h2>
+            <p class="card__sub">نسب الحالات داخل الفترة</p>
+          </div>
+        </header>
+        <div class="status-list" id="statusList">
+          <div class="sk sk--status"></div>
+          <div class="sk sk--status"></div>
+          <div class="sk sk--status"></div>
+          <div class="sk sk--status"></div>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- ======================= جدول الطلبات ======================= -->
+    <article class="card table-card" id="tableCard">
+      <header class="card__head card__head--table">
+        <div class="card__titles">
+          <h2 class="card__title">الطلبات</h2>
+          <p class="card__sub"><span id="tableCount">—</span> في الفترة المحددة</p>
+        </div>
+        <div class="table-tools">
+          <label class="search">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path>
+            </svg>
+            <input type="search" id="searchInput" placeholder="ابحث بالعميل، المدينة، المنتج أو رقم الطلب" autocomplete="off">
+          </label>
+        </div>
+      </header>
+
+      <div class="table-wrap">
+        <table class="orders" id="ordersTable">
+          <caption class="sr-only">جدول الطلبات قابل للبحث والترتيب</caption>
+          <thead id="ordersHead">
+            <tr>
+              <th scope="col" data-key="id" aria-sort="none">
+                <button class="sort" type="button" data-key="id">رقم الطلب <span class="sort__arrow"></span></button>
+              </th>
+              <th scope="col" data-key="customer" aria-sort="none">
+                <button class="sort" type="button" data-key="customer">العميل <span class="sort__arrow"></span></button>
+              </th>
+              <th scope="col" data-key="category" aria-sort="none" class="col-category">
+                <button class="sort" type="button" data-key="category">الفئة <span class="sort__arrow"></span></button>
+              </th>
+              <th scope="col" data-key="amount" aria-sort="none">
+                <button class="sort" type="button" data-key="amount">المبلغ <span class="sort__arrow"></span></button>
+              </th>
+              <th scope="col" data-key="status" aria-sort="none">
+                <button class="sort" type="button" data-key="status">الحالة <span class="sort__arrow"></span></button>
+              </th>
+              <th scope="col" data-key="date" aria-sort="none">
+                <button class="sort" type="button" data-key="date">التاريخ <span class="sort__arrow"></span></button>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody">
+            <tr><td colspan="6"><span class="sk sk--row"></span></td></tr>
+            <tr><td colspan="6"><span class="sk sk--row"></span></td></tr>
+            <tr><td colspan="6"><span class="sk sk--row"></span></td></tr>
+            <tr><td colspan="6"><span class="sk sk--row"></span></td></tr>
+            <tr><td colspan="6"><span class="sk sk--row"></span></td></tr>
+            <tr><td colspan="6"><span class="sk sk--row"></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="table-foot">
+        <p class="table-foot__info" id="pageInfo">جارٍ التحميل…</p>
+        <nav class="pager" id="pager" aria-label="تصفح الطلبات"></nav>
+      </footer>
+    </article>
+
+    <footer class="page-foot">
+      <p>بيانات تجريبية مولّدة محليًا لأغراض العرض. مفيش أي اتصال بسيرفر خارجي.</p>
+      <p>متجر رِواق © 2026</p>
+    </footer>
+
+  </main>
+
+  <noscript>
+    <p class="noscript">اللوحة محتاجة تشغيل JavaScript عشان تعرض البيانات والرسومات.</p>
+  </noscript>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
