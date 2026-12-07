@@ -653,16 +653,10 @@ h1 {
 /* الأعمدة */
 .chart__track { fill: var(--surface-3); opacity: 0.75; }
 
-.chart__bar {
-  transform-box: fill-box;
-  transform-origin: 100% 50%;
-  animation: barGrow 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-@keyframes barGrow {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
+/* الأعمدة بتترسم بعرضها النهائي على طول. مفيش animation على العرض
+   عشان الرسم يفضل صح حتى لو المتصفح أوقف الحركة (تقليل الحركة،
+   تبويب في الخلفية، أو لقطة شاشة آلية). */
+.chart__bar { transform-box: fill-box; }
 
 .chart__bar-label {
   fill: var(--text-2);
