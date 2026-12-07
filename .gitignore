@@ -1,5 +1,6 @@
 _measure.html
 _diag*.html
 _t*.html
+_*.html
 .DS_Store
 Thumbs.db
